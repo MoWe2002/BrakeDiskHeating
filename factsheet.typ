@@ -6,7 +6,7 @@
 
 // ---------- Projektdaten (hier anpassen) ------------------------------
 #let titel      = "Erwärmung einer Rennrad-Bremsscheibe bei einer Passabfahrt"
-#let untertitel = "Thermische Analyse der Vorderrad-Bremsscheibe – 0D- vs. 1D-Betrachtung"
+#let untertitel = "Projektvorschlag · Transiente MATLAB-Simulation: 0D vs. radial 1D"
 #let lv         = "Thermofluiddynamik · WS 2026/27"
 #let team       = ("Anton Bernecker", "Marvin Pitzinger", "Moritz Werner")
 #let datum      = datetime.today().display("[day].[month].[year]")
@@ -45,7 +45,7 @@
 #set document(title: titel, author: team)
 #set page(
   paper: "a4",
-  margin: (top: 3.2cm, bottom: 1.6cm, x: 2cm),
+  margin: (top: 3cm, bottom: 1.5cm, x: 1.8cm),
   header: context [
     #grid(
       columns: (auto, 1fr),
@@ -61,15 +61,16 @@
     #team.join(", ") #h(1fr) Seite #counter(page).display()
   ],
 )
-#set text(lang: "de", font: "Arial", size: 10pt)
-#set par(justify: true, leading: 0.6em)
+#set text(lang: "de", font: "Arial", size: 9.5pt)
+#set par(justify: true, leading: 0.4em)
 
-#show heading.where(level: 1): it => block(above: 1.1em, below: 0.6em)[
+#show heading.where(level: 1): it => block(above: 0.75em, below: 0.4em)[
   #box(width: 4pt, height: 0.9em, fill: uibk-orange, baseline: 0.1em)
   #h(4pt)
   #text(fill: uibk-blau, size: 12pt, weight: "bold", it.body)
 ]
 #show figure.caption: set text(size: 8.5pt)
+#show table.cell: set par(justify: false)
 #set figure(gap: 0.6em)
 
 #let infobox(titel, body) = block(
@@ -77,7 +78,6 @@
   stroke: (left: 3pt + uibk-blau),
 )[#text(weight: "bold", fill: uibk-blau, titel) \ #body]
 
-#let platzhalter(body) = text(fill: uibk-orange, style: "italic")[[#body]]
 #let legende(farbe, body) = box[#box(width: 1.4em, height: 0.6em, fill: farbe, baseline: 0.05em) #h(2pt) #body]
 
 // ---------- Skizze 1: Passstraße + Geschwindigkeitsprofil -------------
@@ -124,7 +124,6 @@
   content((L + R + 0.2, -R), anchor: "west", align(left)[*Kehre* \ 20 km/h])
   content((-0.25, 0), anchor: "east", align(right)[Start \ (Passhöhe)])
   content((-R - 0.2, -3 * R), anchor: "east", align(right)[10 Kehren \ 8 % Gefälle])
-  content((0.5 * L, ys.at(3) - 0.35), anchor: "north")[↓ Tal: Abkühlung bei 40 km/h]
 }))
 
 #let skizze-vt = text(size: 7.5pt, cetz.canvas(length: 1cm, {
@@ -176,7 +175,7 @@
   aussen + innen
 }
 
-#let skizze-scheibe = text(size: 7.5pt, cetz.canvas(length: 1cm, {
+#let skizze-scheibe = text(size: 10.5pt, cetz.canvas(length: 1cm, {
   import cetz.draw: *
   let ra = 80 * s
   let ri = 62 * s
@@ -222,11 +221,11 @@
   }
   label(polar(ra + 0.3, ac), (-3.3, 2.35), anchor: "east", align(right)[Bremssattel \ mit Belägen])
   label(polar(70 * s, 50deg), (2.9, 2.2), [Reibring \ $r = 62 … 80$ mm])
-  label(polar(48 * s, 15deg), (2.9, 1.0), [Spider (Stahl)])
+  label(polar(48 * s, 44deg), (2.9, 1.0), [Verbindungsarm])
   label(polar(24 * s, -10deg), (2.9, 0.15), [Nabenaufnahme \ (6-Loch)])
 }))
 
-#let skizze-schnitt = text(size: 7.5pt, cetz.canvas(length: 1.6cm, {
+#let skizze-schnitt = text(size: 10.5pt, cetz.canvas(length: 1.6cm, {
   import cetz.draw: *
   let ra = 80 * s
   let ri = 62 * s
@@ -280,119 +279,165 @@
   label((0.75, 1.3), (1.5, 1.3), text(fill: kuehl)[Konvektion $h(v)$])
   label((0.03, 0.75), (1.5, 0.4), text(fill: waerme)[Wärmeleitung zur Nabe])
   label((-0.5, rn * 0.5), (-1.5, 0.35), anchor: "east")[Nabe]
-  content((0, -0.15), anchor: "north", text(size: 6.5pt, fill: luma(90))[Radachse · Dicke überhöht])
+  content((0, -0.15), anchor: "north", text(size: 8.5pt, fill: luma(90))[Radachse · Dicke überhöht])
 }))
 
 // =====================================================================
 //  Inhalt
 // =====================================================================
 #block(below: 0.9em)[
-  #text(size: 18pt, weight: "bold", fill: uibk-blau, hyphenate: false, titel) \
+  #text(size: 17pt, weight: "bold", fill: uibk-blau, hyphenate: false, titel) \
   #v(-0.3em)
   #text(size: 11pt, fill: uibk-blau.lighten(25%), untertitel) \
   #v(0.2em)
   #text(size: 9pt)[*Team:* #team.join(", ") #h(1.5em)]
 ]
 
-= Motivation
-Scheibenbremsen haben sich am Rennrad durchgesetzt. Bei langen Passabfahrten
-wird ein großer Teil der potentiellen und kinetischen Energie über die
-Vorderradbremse in Wärme umgewandelt. Zu hohe
-Temperaturen führen zu Fading der Bremsbeläge, Verfärbung oder Verzug der
-Scheibe – im Extremfall zum Ausfall der Bremse.
+= Idee und Fragestellung
+Bei einer Passabfahrt wird ein Teil der mechanischen Energie durch die Bremsen
+in Wärme umgewandelt. Wiederholtes Bremsen kann die Temperatur der dünnen
+Bremsscheibe deutlich erhöhen. Wir wollen den Temperaturverlauf der
+*Vorderrad-Bremsscheibe in MATLAB simulieren* und untersuchen, welche
+räumliche Auflösung dafür notwendig ist.
 
-#infobox("Fragestellung")[
-  + Welche Temperatur erreicht die Vorderrad-Bremsscheibe bei einer typischen
-    Serpentinenabfahrt, und wann tritt das Maximum auf?
-  + Reicht ein konzentriertes Modell (0D) aus,
-    oder muss die Temperaturverteilung in radialer Richtung (1D) berücksichtigt
-    werden?
+#infobox("Ziel des Projekts")[
+  + Steigt die Spitzentemperatur von Kehre zu Kehre weiter an oder stellt sich
+    ein periodisch eingeschwungener Temperaturverlauf ein?
+  + Wie unterscheiden sich ein 0D-Modell mit einer Scheibentemperatur und ein
+    radiales 1D-Modell bei der Vorhersage der Spitzentemperatur und des Einschwingens?
 ]
 
-= Szenario: Abfahrt über eine Passstraße
-Ein Fahrer fährt eine Passstraße mit 8 % Gefälle und 10 Kehren hinab. Auf den
-Geraden beschleunigt er ungebremst auf 60 km/h und hält diese Geschwindigkeit
-mit leichtem Bremsen. Vor jeder Kehre bremst er in 5 s auf 20 km/h ab und
-durchfährt die Kehre mit schleifender Bremse. Ein Zyklus dauert rund 50 s.
-Nach der letzten Kehre rollt er im Tal mit 40 km/h aus, und die Scheibe kühlt ab.
+= Vorgeschlagenes Abfahrtsszenario
+Die Abfahrt bei 8 % Gefälle besteht aus bis zu zehn gleichen Kehrenzyklen.
+Ein Zyklus umfasst 5 s Bremsen von 60 auf 20 km/h, 6 s Kehrenfahrt bei 20 km/h,
+etwa 25 s freies Beschleunigen und 14 s Halten von 60 km/h.
+In der Kehre und auf dem Abschnitt bei 60 km/h wird gebremst, um die
+Geschwindigkeit zu halten. Die Dauer der freien Beschleunigung ergibt sich
+aus der Fahrmechanik.
 
 #figure(
   grid(
-    columns: (auto, auto),
-    column-gutter: 1.2cm,
-    align: center + bottom,
-    skizze-pass, skizze-vt,
+    columns: (1fr, 1fr),
+    column-gutter: 0.7cm,
+    align: center + horizon,
+    scale(90%, reflow: true, skizze-vt),
+    text(size: 9pt, table(
+      columns: (auto, 1fr),
+      stroke: none,
+      fill: (_, y) => if calc.odd(y) { grau-hell },
+      inset: (x: 5pt, y: 4pt),
+      [*Fahrer + Rad*], [88 kg (80 + 8 kg)],
+      [*Gefälle / Kehren*], [8 % / bis zu 10],
+      [*Laufradradius*], [0,34 m],
+      [*Bei zehn Kehren*], [≈ 6 km / 480 Hm / 8 min],
+      [*Umgebung*], [20 °C, Windstille],
+    )),
   ),
-  caption: [
-    Links: Passstraße in Draufsicht. Rechts: vorgegebenes
-    Geschwindigkeitsprofil für zwei Zyklen
-    (1 Bremsen, 2 Kehre, 3 Beschleunigen, 4 Gerade). \
-    #legende(uibk-orange)[Bremsen] #h(1em)
-    #legende(orange-hell)[Schleifbremsen] #h(1em)
-    #legende(luma(215))[ungebremst]
-  ],
+  caption: [Idealisiertes Fahrprofil für zwei Zyklen. 1 Bremsen, 2 Kehre,
+    3 Beschleunigen, 4 Gerade mit konstanter Geschwindigkeit.],
+  kind: image,
+  supplement: [Abbildung],
 )
 
+= Systemgrenze und Wärmeströme
+Das thermische System umfasst Reibring, Verbindungsarme und Nabenaufnahme.
+Der Reibring nimmt einen Teil der Reibungswärme auf. Die Scheibe speichert
+Wärme und gibt sie durch Konvektion, Strahlung und Wärmeleitung zur Nabe ab.
+
+#figure(
+  grid(
+    columns: (1fr, 1fr),
+    column-gutter: 0.5cm,
+    align: center + horizon,
+    scale(68%, reflow: true, skizze-scheibe),
+    scale(68%, reflow: true, skizze-schnitt),
+  ),
+  caption: [Die Reibungswärme gelangt über die Kontaktflächen in den Reibring.
+    Die Verbindungsarme leiten Wärme zur Nabe.],
+)
+
+#pagebreak()
+
+= Geplante Methode und Modellvergleich
+Die mechanische Energiebilanz berücksichtigt den Verlust an Lageenergie,
+die Änderung der Bewegungsenergie sowie die Verluste durch Luft- und
+Rollwiderstand. Daraus folgt in den Bremsphasen die erforderliche Bremsleistung.
+Ein Teil davon entfällt auf die Vorderradbremse und gelangt als Wärme in die
+Scheibe. Beim freien Beschleunigen steigt die Bewegungsenergie ohne Treten
+und ohne Bremsen. Die Rotationsträgheit der Laufräder vernachlässigen wir zunächst.
+
 #table(
-  columns: (auto, 1fr, auto, 1fr),
+  columns: (2.5cm, 1fr),
   stroke: none,
   fill: (_, y) => if calc.odd(y) { grau-hell },
   inset: (x: 6pt, y: 4pt),
-  [*Fahrer + Rad*], [88 kg (80 + 8 kg)],
-  [*Gefälle*], [8 %],
-  [*Laufrad*], [700×28c, $r approx 0,34$ m],
-  [*Strecke*], [≈ 6 km, ≈ 480 Hm],
-  [*Bremsscheibe vorne*], [160 mm, einteilig Edelstahl],
-  [*Dauer*], [≈ 8 min + 5 min Abkühlung],
-  [*Haltung*], [Abfahrtsposition, $c_w A approx 0,3 "m"^2$],
-  [*Umgebung*], [20 °C, Windstille],
+  [*0D-Modell*],
+  [Eine Temperatur $T(t)$ für die gesamte modellierte Scheibe.
+   Energiebilanz: Wärmeeintrag minus Konvektion, Strahlung und
+   Wärmeleitung zur Nabe. Ein wirksamer thermischer Leitwert beschreibt die Nabenanbindung.],
+  [*Radiales 1D-Modell*],
+  [Temperatur $T(r,t)$ in radialen Kontrollvolumina. Der Wärmeeintrag erfolgt im
+   Reibring. Die Leitungsquerschnitte der Verbindungsarme bestimmen, wie viel
+   Wärme in Richtung Nabe fließt.],
+  [*Fairer Vergleich*],
+  [Gleiche Gesamtmasse, Oberflächen, Stoffwerte, Bremsleistung und äußere
+   Randbedingungen. Wir vergleichen die Spitzenwerte je Kehre, die
+   massengemittelte Temperatur und das Einschwingverhalten.],
 )
 
-= System: Vorderrad-Bremsscheibe
-Betrachtet wird die Vorderrad-Bremsscheibe. Sie besteht aus dem Reibring, auf
-den die Beläge drücken, dem Spider und der Nabenaufnahme. Die Reibungswärme
-entsteht nur im Reibring und muss über die Oberfläche an die Luft oder über den
-Spider zur Nabe abgegeben werden.
-
-#figure(
-  grid(
-    columns: (1.15fr, 1fr),
-    align: center + horizon,
-    skizze-scheibe, skizze-schnitt,
-  ),
-  caption: [
-    Links: Ansicht der Bremsscheibe mit Bremssattel. Rechts: Schnitt durch
-    Scheibe, Beläge und Bremssattel mit den betrachteten Wärmeströmen.
-  ],
-)
-
-= Physikalische Effekte
-#table(
-  columns: (auto, 1fr),
+= Einfache Startannahmen zur Diskussion
+#text(size: 9pt, table(
+  columns: (3cm, 1fr),
   stroke: none,
   fill: (_, y) => if calc.odd(y) { grau-hell },
-  inset: (x: 6pt, y: 5pt),
-  text(fill: waerme)[*Wärmequelle*],
-  [Reibung zwischen Belag und Scheibe. Die Bremsleistung folgt aus der
-   Energiebilanz des Fahrers: potentielle und kinetische Energie abzüglich
-   Luft- und Rollwiderstand. Aufteilung auf Vorder-/Hinterrad und
-   Scheibe/Belag.],
-  text(fill: kuehl)[*Wärmesenken*],
-  [Erzwungene Konvektion an der Scheibe (Rotation + Fahrtwind, abhängig von
-   $v$), Wärmestrahlung, Wärmeleitung über den Spider zur Nabe,
-   Wärmeabgabe über Belag und Sattel an die Bremsflüssigkeit.],
-  [*Wärmespeicherung*],
-  [Wärmekapazität des Reibrings bzw. der gesamten Scheibe.],
-  [*Wärmeleitung*],
-  [In der Scheibe über die Dicke, in Umfangsrichtung und radial. Welche
-   Richtungen relevant sind, wird über Kennzahlen (Biot-, Fourier-Zahl)
-   bewertet.],
-)
+  inset: (x: 6pt, y: 4pt),
+  table.header([*Bereich*], [*Ansatz für die Simulation*]),
+  [*Geometrie*],
+  [Einteilige Edelstahlscheibe mit 160 mm Durchmesser und 1,8 mm Dicke [1].
+   Reibring von 62 bis 80 mm Radius, sechs vereinfachte Verbindungsarme.
+   Für Masse und Flächen rechnen wir zunächst ohne Lochungen.],
+  [*Material*],
+  [Konstant: $c_p = 460$ J/(kg·K), $lambda = 24.9$ W/(m·K) nach [1];
+   Dichte als Startwert $rho = 7800$ kg/m³. Keine Verformung oder Änderung
+   der Reibung durch Fading.],
+  [*Fahrwiderstände*],
+  [Luftdichte 1,2 kg/m³, wirksame Stirnfläche $c_w A$ von 0,30 m² und
+   Rollwiderstandsbeiwert von 0,004 als Startwerte.],
+  [*Wärmeeintrag*],
+  [Als Startwerte entfallen 70 % der Bremsleistung auf die Vorderradbremse.
+   Davon gehen 90 % in die Scheibe. Der Wärmeeintrag wird im Reibring
+   gleichmäßig über Umfang, Breite und Dicke verteilt.],
+  [*Anfang / Nabe*],
+  [Scheibe anfangs überall 20 °C; Start beim ersten Bremsen mit 60 km/h.
+   Nabenanschluss zunächst konstant bei 20 °C als idealisierte Wärmesenke.],
+  [*Kühlung*],
+  [Konvektion an den freien Flächen nach den Ansätzen aus [1],
+   Strahlung mit $epsilon = 0.19$ [1] gegen eine Umgebung mit 20 °C.
+   Fahrtwind und Rotation sind in den verwendeten Wärmeübergängen enthalten.],
+  [*Gültigkeit*],
+  [Die CFD-Stützstellen in [1] reichen von ca. 16 bis 48 km/h und
+   50 bis 200 K Übertemperatur. Übertragung auf unsere Geometrie,
+   60 km/h und kleinere Übertemperaturen ist zu prüfen.],
+))
 
-#v(0.6em)
+= Geplante Auswertung und Abstimmung
+Wir vergleichen die Temperatur zu gleichen Zeitpunkten aufeinanderfolgender
+Zyklen und verfolgen die Spitzenwerte je Kehre. Wiederholt sich der Verlauf
+in beiden Modellen innerhalb einer festgelegten Toleranz, kann die Rechnung
+vor der zehnten Kehre enden. Im 1D-Modell gilt der Vergleich für das gesamte
+radiale Temperaturprofil. Andernfalls werten wir aus, wie sich die Spitzenwerte
+bis zur zehnten Kehre entwickeln. Temperaturkurven, radiale Profile und eine
+Bilanz der Wärmeabgabe zeigen, wie sich der Wärmeeintrag pro Zyklus auswirkt.
+Wir prüfen außerdem den Einfluss der angenommenen Brems- und Wärmeanteile
+sowie der Konvektion.
+
+#v(0.5em)
 #line(length: 100%, stroke: 0.5pt + gray)
 #text(size: 8pt)[
-  *Werkzeuge:* MATLAB #h(1.5em)
-  *Quellen:* #platzhalter[VDI-Wärmeatlas · Stoffwerte Edelstahl ·
-  Messwerte Scheibentemperaturen · $c_w A$ Rennradfahrer]
+  *[1]* Feier, I.; Redfield, R. (2018): _Thermal/Mechanical Measurement and
+  Modeling of Bicycle Disc Brakes._ Proceedings 2(6), 215.
+  #link("https://doi.org/10.3390/proceedings2060215")[doi:10.3390/proceedings2060215].
+  Modell: Abschn. 2.2; Wärmeübergänge: Tab. 2 und Abschn. 3.
+  Literaturkurven dienen zur Plausibilisierung; eine Validierung unseres
+  Abfahrtsszenarios erfordert passende Messdaten.
 ]
