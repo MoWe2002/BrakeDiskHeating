@@ -6,7 +6,7 @@
 
 // ---------- Projektdaten (hier anpassen) ------------------------------
 #let titel      = "Erwärmung einer Rennrad-Bremsscheibe bei einer Passabfahrt"
-#let untertitel = "Projektvorschlag · Transiente MATLAB-Simulation: 0D vs. radial 1D"
+#let untertitel = "Projektvorschlag · MATLAB: 0D vs. verteiltparametrisches Modell"
 #let lv         = "Thermofluiddynamik · WS 2026/27"
 #let team       = ("Anton Bernecker", "Marvin Pitzinger", "Moritz Werner")
 #let datum      = datetime.today().display("[day].[month].[year]")
@@ -297,14 +297,15 @@
 Bei einer Passabfahrt wird ein Teil der mechanischen Energie durch die Bremsen
 in Wärme umgewandelt. Wiederholtes Bremsen kann die Temperatur der dünnen
 Bremsscheibe deutlich erhöhen. Wir wollen den Temperaturverlauf der
-*Vorderrad-Bremsscheibe in MATLAB simulieren* und untersuchen, welche
-räumliche Auflösung dafür notwendig ist.
+*Vorderrad-Bremsscheibe in MATLAB simulieren* und ein 0D-Modell mit einem
+verteiltparametrischen Modell vergleichen. Ob dieses 1D, 2D oder 3D abbildet
+und welche Vereinfachungen zulässig sind, wird im Projekt untersucht.
 
 #infobox("Ziel des Projekts")[
   + Steigt die Spitzentemperatur von Kehre zu Kehre weiter an oder stellt sich
     ein periodisch eingeschwungener Temperaturverlauf ein?
-  + Wie unterscheiden sich ein 0D-Modell mit einer Scheibentemperatur und ein
-    radiales 1D-Modell bei der Vorhersage der Spitzentemperatur und des Einschwingens?
+  + Wie gut erfasst das 0D-Modell Spitzentemperatur und Einschwingen gegenüber
+    einem verteiltparametrischen Modell, und welche räumliche Auflösung ist nötig?
 ]
 
 = Vorgeschlagenes Abfahrtsszenario
@@ -340,9 +341,10 @@ aus der Fahrmechanik.
 )
 
 = Systemgrenze und Wärmeströme
-Das thermische System umfasst Reibring, Verbindungsarme und Nabenaufnahme.
-Der Reibring nimmt einen Teil der Reibungswärme auf. Die Scheibe speichert
-Wärme und gibt sie durch Konvektion, Strahlung und Wärmeleitung zur Nabe ab.
+Im Mittelpunkt stehen Reibring, Verbindungsarme und Nabenaufnahme.
+Reibungswärme erwärmt die Scheibe; Konvektion, Strahlung und Wärmeleitung
+an angrenzende Bauteile führen Wärme ab. Welche Bauteile und Wärmeströme
+explizit modelliert oder vereinfacht werden, bleibt zu klären.
 
 #figure(
   grid(
@@ -359,77 +361,73 @@ Wärme und gibt sie durch Konvektion, Strahlung und Wärmeleitung zur Nabe ab.
 #pagebreak()
 
 = Geplante Methode und Modellvergleich
-Die mechanische Energiebilanz berücksichtigt den Verlust an Lageenergie,
-die Änderung der Bewegungsenergie sowie die Verluste durch Luft- und
-Rollwiderstand. Daraus folgt in den Bremsphasen die erforderliche Bremsleistung.
-Ein Teil davon entfällt auf die Vorderradbremse und gelangt als Wärme in die
-Scheibe. Beim freien Beschleunigen steigt die Bewegungsenergie ohne Treten
-und ohne Bremsen. Die Rotationsträgheit der Laufräder vernachlässigen wir zunächst.
+Aus der mechanischen Energiebilanz bestimmen wir die Bremsleistung und den
+Wärmeeintrag in die Vorderrad-Bremsscheibe. Dabei betrachten wir Lage- und
+Bewegungsenergie sowie Luft- und Rollwiderstand. Der Einfluss der
+Rotationsträgheit wird geprüft. Beide thermischen Modelle verwenden
+vergleichbare Eingangsgrößen und Randbedingungen.
 
 #table(
-  columns: (2.5cm, 1fr),
+  columns: (3.4cm, 1fr),
   stroke: none,
   fill: (_, y) => if calc.odd(y) { grau-hell },
   inset: (x: 6pt, y: 4pt),
   [*0D-Modell*],
-  [Eine Temperatur $T(t)$ für die gesamte modellierte Scheibe.
-   Energiebilanz: Wärmeeintrag minus Konvektion, Strahlung und
-   Wärmeleitung zur Nabe. Ein wirksamer thermischer Leitwert beschreibt die Nabenanbindung.],
-  [*Radiales 1D-Modell*],
-  [Temperatur $T(r,t)$ in radialen Kontrollvolumina. Der Wärmeeintrag erfolgt im
-   Reibring. Die Leitungsquerschnitte der Verbindungsarme bestimmen, wie viel
-   Wärme in Richtung Nabe fließt.],
-  [*Fairer Vergleich*],
-  [Gleiche Gesamtmasse, Oberflächen, Stoffwerte, Bremsleistung und äußere
-   Randbedingungen. Wir vergleichen die Spitzenwerte je Kehre, die
-   massengemittelte Temperatur und das Einschwingverhalten.],
+  [Eine einheitliche Temperatur $T(t)$ für die modellierte Scheibe.
+   Eine globale Energiebilanz beschreibt Wärmespeicherung, Eintrag und Abgabe.
+   Das Modell dient als Referenz für den Vergleich.],
+  [*Verteiltparametrisches Modell*],
+  [Ein räumlich und zeitlich veränderliches Temperaturfeld.
+   Ob 1D, 2D oder 3D erforderlich ist, beurteilen wir anhand der Geometrie,
+   charakteristischer Zeitskalen und zu erwartender Temperaturgradienten.
+   Daraus leiten wir die räumliche Auflösung und zulässige Vereinfachungen ab.],
 )
 
-= Einfache Startannahmen zur Diskussion
+= Ausgangswerte und offene Modellentscheidungen
+Die folgenden Werte dienen der Orientierung. Geometrievereinfachungen,
+Stoffwertansätze und vernachlässigbare Effekte werden erst nach Prüfung festgelegt.
+
 #text(size: 9pt, table(
   columns: (3cm, 1fr),
   stroke: none,
   fill: (_, y) => if calc.odd(y) { grau-hell },
   inset: (x: 6pt, y: 4pt),
-  table.header([*Bereich*], [*Ansatz für die Simulation*]),
+  table.header([*Bereich*], [*Ausgangsbasis und Prüfbedarf*]),
   [*Geometrie*],
   [Einteilige Edelstahlscheibe mit 160 mm Durchmesser und 1,8 mm Dicke [1].
-   Reibring von 62 bis 80 mm Radius, sechs vereinfachte Verbindungsarme.
-   Für Masse und Flächen rechnen wir zunächst ohne Lochungen.],
+   Reibring von 62 bis 80 mm Radius, sechs Verbindungsarme.
+   Die nötige Detailtiefe bei Lochungen, Armen und Kontaktflächen ist zu prüfen.],
   [*Material*],
-  [Konstant: $c_p = 460$ J/(kg·K), $lambda = 24.9$ W/(m·K) nach [1];
-   Dichte als Startwert $rho = 7800$ kg/m³. Keine Verformung oder Änderung
-   der Reibung durch Fading.],
+  [Orientierungswerte: $c_p = 460$ J/(kg·K), $lambda = 24.9$ W/(m·K) nach [1],
+   $rho = 7800$ kg/m³. Temperaturabhängigkeit, Verformung und Fading
+   werden auf ihre Bedeutung für die Fragestellung geprüft.],
   [*Fahrwiderstände*],
   [Luftdichte 1,2 kg/m³, wirksame Stirnfläche $c_w A$ von 0,30 m² und
    Rollwiderstandsbeiwert von 0,004 als Startwerte.],
   [*Wärmeeintrag*],
-  [Als Startwerte entfallen 70 % der Bremsleistung auf die Vorderradbremse.
-   Davon gehen 90 % in die Scheibe. Der Wärmeeintrag wird im Reibring
-   gleichmäßig über Umfang, Breite und Dicke verteilt.],
+  [Orientierungswerte: 70 % der Bremsleistung an der Vorderradbremse,
+   davon 90 % in die Scheibe. Wärmeaufteilung, örtliche Verteilung und
+   Abbildung des rotierenden Kontakts werden im Modellaufbau festgelegt.],
   [*Anfang / Nabe*],
-  [Scheibe anfangs überall 20 °C; Start beim ersten Bremsen mit 60 km/h.
-   Nabenanschluss zunächst konstant bei 20 °C als idealisierte Wärmesenke.],
+  [Vorgesehener Start: Scheibe bei 20 °C, erstes Bremsen bei 60 km/h.
+   Ob die Nabe als Wärmesenke, thermische Kopplung oder eigener Modellbereich
+   abgebildet wird, bleibt offen.],
   [*Kühlung*],
-  [Konvektion an den freien Flächen nach den Ansätzen aus [1],
-   Strahlung mit $epsilon = 0.19$ [1] gegen eine Umgebung mit 20 °C.
-   Fahrtwind und Rotation sind in den verwendeten Wärmeübergängen enthalten.],
-  [*Gültigkeit*],
-  [Die CFD-Stützstellen in [1] reichen von ca. 16 bis 48 km/h und
-   50 bis 200 K Übertemperatur. Übertragung auf unsere Geometrie,
-   60 km/h und kleinere Übertemperaturen ist zu prüfen.],
+  [Die Ansätze aus [1] für Konvektion und Strahlung ($epsilon = 0.19$)
+   dienen als Ausgangsbasis bei 20 °C Umgebung. Ihre Übertragbarkeit sowie
+   der Einfluss von Fahrtwind und Rotation werden geprüft.],
 ))
 
 = Geplante Auswertung und Abstimmung
-Wir vergleichen die Temperatur zu gleichen Zeitpunkten aufeinanderfolgender
-Zyklen und verfolgen die Spitzenwerte je Kehre. Wiederholt sich der Verlauf
-in beiden Modellen innerhalb einer festgelegten Toleranz, kann die Rechnung
-vor der zehnten Kehre enden. Im 1D-Modell gilt der Vergleich für das gesamte
-radiale Temperaturprofil. Andernfalls werten wir aus, wie sich die Spitzenwerte
-bis zur zehnten Kehre entwickeln. Temperaturkurven, radiale Profile und eine
-Bilanz der Wärmeabgabe zeigen, wie sich der Wärmeeintrag pro Zyklus auswirkt.
-Wir prüfen außerdem den Einfluss der angenommenen Brems- und Wärmeanteile
-sowie der Konvektion.
+Wir vergleichen die 0D-Temperatur mit der mittleren und der lokalen maximalen
+Temperatur des verteiltparametrischen Modells. Temperaturverläufe,
+räumliche Temperaturfelder und Wärmebilanzen zeigen Unterschiede in
+Spitzenwerten und Einschwingen. Wiederholen sich die Verläufe beider Modelle
+innerhalb einer festgelegten Toleranz, kann die Rechnung vor der zehnten
+Kehre enden; beim verteiltparametrischen Modell ist das gesamte Temperaturfeld
+maßgeblich. Sensitivitätsanalysen zu Wärmeaufteilung, Kühlung und
+Modellvereinfachungen sollen begründen, welche Effekte vernachlässigbar sind
+und welche Modellkomplexität die Fragestellung erfordert.
 
 #v(0.5em)
 #line(length: 100%, stroke: 0.5pt + gray)
