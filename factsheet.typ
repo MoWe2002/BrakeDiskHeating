@@ -330,7 +330,7 @@ aus der Fahrmechanik.
       [*Gefälle / Kehren*], [8 % / bis zu 10],
       [*Laufradradius*], [0,34 m],
       [*Bei zehn Kehren*], [≈ 6 km / 480 Hm / 8 min],
-      [*Umgebung*], [20 °C, Windstille],
+      [*Umgebung*], [20 °C, Windstille, Trocken],
     )),
   ),
   caption: [Idealisiertes Fahrprofil für zwei Zyklen. 1 Bremsen, 2 Kehre,
@@ -401,7 +401,7 @@ und ohne Bremsen. Die Rotationsträgheit der Laufräder vernachlässigen wir zun
    Dichte als Startwert $rho = 7800$ kg/m³. Keine Verformung oder Änderung
    der Reibung durch Fading.],
   [*Fahrwiderstände*],
-  [Luftdichte 1,2 kg/m³, wirksame Stirnfläche $c_w A$ von 0,30 m² und
+  [Luftdichte 1,2 kg/m³, konstante wirksame Stirnfläche $c_w A$ von 0,236 m² [2] und
    Rollwiderstandsbeiwert von 0,004 als Startwerte.],
   [*Wärmeeintrag*],
   [Als Startwerte entfallen 70 % der Bremsleistung auf die Vorderradbremse.
@@ -440,4 +440,14 @@ sowie der Konvektion.
   Modell: Abschn. 2.2; Wärmeübergänge: Tab. 2 und Abschn. 3.
   Literaturkurven dienen zur Plausibilisierung; eine Validierung unseres
   Abfahrtsszenarios erfordert passende Messdaten.
+]
+
+#text(size: 8pt)[
+  *[2]* Blocken, B.; van Druenen, T.; Toparlar, Y.; Andrianne, T. (2018):
+  _Aerodynamic analysis of different cyclist hill descent positions._
+  Journal of Wind Engineering and Industrial Aerodynamics 181, 27--45.
+  #link("https://doi.org/10.1016/j.jweia.2018.08.010")[doi:10.1016/j.jweia.2018.08.010].
+  Referenzwert ($c_W A$, Back horizontal): Abschn. 6, Tab. 1; Methodik: Abschn. 3.
+  CFD-Referenzwerte dienen als stationärer Richtwert; reale Abfahrten weichen
+  durch Haltungswechsel und kurvenbedingtes Aufrichten davon ab.
 ]
