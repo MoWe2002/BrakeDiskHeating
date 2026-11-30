@@ -290,7 +290,7 @@
   #v(-0.3em)
   #text(size: 11pt, fill: uibk-blau.lighten(25%), untertitel) \
   #v(0.2em)
-  #text(size: 9pt)[*Team:* #team.join(", ") #h(1.5em)]
+  #text(size: 9pt)[*Gruppe 5:* #team.join(", ") #h(1.5em)]
 ]
 
 = Idee und Fragestellung
@@ -376,7 +376,7 @@ vergleichbare Eingangsgrößen und Randbedingungen.
   [Eine einheitliche Temperatur $T(t)$ für die modellierte Scheibe.
    Eine globale Energiebilanz beschreibt Wärmespeicherung, Eintrag und Abgabe.
    Das Modell dient als Referenz für den Vergleich.],
-  [*Verteiltparametrisches Modell*],
+  [*Verteilt- parametrisches Modell*],
   [Ein räumlich und zeitlich veränderliches Temperaturfeld.
    Ob 1D, 2D oder 3D erforderlich ist, beurteilen wir anhand der Geometrie,
    charakteristischer Zeitskalen und zu erwartender Temperaturgradienten.
